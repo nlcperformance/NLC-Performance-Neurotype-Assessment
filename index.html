@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLC Neuro-Type Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .option-card:hover { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); cursor: pointer; }
+        .selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); ring: 2px solid #3b82f6; }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4">
+
+    <div class="max-w-3xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-extrabold text-blue-500 tracking-tight mb-2">NLC <span class="text-white">PERFORMANCE</span></h1>
+            <p class="text-gray-400">Athlete Neuro-Type Assessment</p>
+            <div class="h-1 w-20 bg-blue-500 mx-auto mt-4 rounded"></div>
+        </div>
+
+        <!-- Assessment Form -->
+        <div id="quiz-container" class="space-y-8">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <!-- Calculate Button -->
+        <div class="mt-8 text-center">
+            <button onclick="calculateResult()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition transform hover:scale-105">
+                Analyze Profile
+            </button>
+        </div>
+
+        <!-- Results Section (Hidden by default) -->
+        <div id="result-container" class="hidden mt-10 glass rounded-xl p-8 border-l-4">
+            <h2 id="result-title" class="text-2xl font-bold text-white mb-2"></h2>
+            <p id="result-desc" class="text-gray-300 mb-6 leading-relaxed"></p>
+            
+            <div class="bg-black/30 rounded-lg p-4">
+                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Recommended NLC Training Strategy</h3>
+                <ul id="training-tips" class="space-y-2 text-sm text-gray-300"></ul>
+            </div>
+            
+            <button onclick="location.reload()" class="mt-6 text-xs text-gray-500 hover:text-white underline">Reset Assessment</button>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                category: "Competition Anxiety",
+                q: "How do you feel 1 hour before a major competition or hard spar?",
+                a: "I get hyped, loud, and excited. I pace around.",
+                b: "I get quiet, internal, and anxious. I overthink the strategy.",
+                typeA: "Warrior",
+                typeB: "Worrier"
+            },
+            {
+                id: 2,
+                category: "Post-Workout Recovery",
+                q: "After a very intense, high-adrenaline session (like hard sparring), how do you feel 2 hours later?",
+                a: "I crash hard. I can fall asleep easily.",
+                b: "I am 'wired and tired.' My body is exhausted but my brain won't shut off.",
+                typeA: "Warrior",
+                typeB: "Worrier"
+            },
+            {
+                id: 3,
+                category: "Focus Style",
+                q: "When learning a new skill (like a complex BJJ sweep), which do you prefer?",
+                a: "Show me once, let me try it. I learn by doing and failing fast.",
+                b: "Explain the details first. I want to understand the mechanics before I try.",
+                typeA: "Warrior",
+                typeB: "Worrier"
+            },
+            {
+                id: 4,
+                category: "Work Capacity",
+                q: "What type of workout usually wrecks you for days?",
+                a: "Long, monotonous steady-state cardio (Boredom burnout).",
+                b: "High-intensity intervals with short rest (Adrenaline burnout).",
+                typeA: "Warrior",
+                typeB: "Worrier"
+            },
+            {
+                id: 5,
+                category: "Personality",
+                q: "How do you approach deadlines or tasks?",
+                a: "I procrastinate until the last minute, then use the pressure to sprint.",
+                b: "I plan ahead and chip away at it. Last-minute changes stress me out.",
+                typeA: "Warrior",
+                typeB: "Worrier"
+            },
+            {
+                id: 6,
+                category: "Caffeine Sensitivity",
+                q: "How does a double espresso affect you?",
+                a: "I need it to function. It gives me energy but doesn't make me jittery.",
+                b: "I have to be careful. Too much makes me anxious or ruins my sleep.",
+                typeA: "Warrior",
+                typeB: "Worrier"
+            }
+        ];
+
+        // Render Questions
+        const container = document.getElementById('quiz-container');
+        
+        questions.forEach((q, index) => {
+            const html = `
+                <div class="glass rounded-xl p-6 question-block" data-id="${q.id}">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-gray-700 text-xs font-bold px-2 py-1 rounded mr-3 text-gray-300">${q.category}</span>
+                        <h3 class="text-lg font-bold text-white">${q.q}</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="option-card border border-gray-600 rounded-lg p-4 transition" onclick="selectOption(${index}, 'A')">
+                            <span class="font-bold text-blue-400 block mb-1">A</span>
+                            ${q.a}
+                        </div>
+                        <div class="option-card border border-gray-600 rounded-lg p-4 transition" onclick="selectOption(${index}, 'B')">
+                            <span class="font-bold text-blue-400 block mb-1">B</span>
+                            ${q.b}
+                        </div>
+                    </div>
+                    <input type="hidden" id="q${index}-val" value="">
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+
+        function selectOption(qIndex, value) {
+            const cards = document.querySelectorAll(`.question-block:nth-child(${qIndex + 1}) .option-card`);
+            cards.forEach(c => c.classList.remove('selected', 'border-blue-500'));
+            
+            // Highlight selected
+            const selectedIndex = value === 'A' ? 0 : 1;
+            cards[selectedIndex].classList.add('selected', 'border-blue-500');
+            
+            document.getElementById(`q${qIndex}-val`).value = value;
+        }
+
+        function calculateResult() {
+            let scoreA = 0; // Warrior
+            let scoreB = 0; // Worrier
+            let answered = 0;
+
+            questions.forEach((q, index) => {
+                const val = document.getElementById(`q${index}-val`).value;
+                if(val === 'A') scoreA++;
+                if(val === 'B') scoreB++;
+                if(val) answered++;
+            });
+
+            if(answered < questions.length) {
+                alert("Please answer all questions for an accurate profile.");
+                return;
+            }
+
+            const resultContainer = document.getElementById('result-container');
+            const title = document.getElementById('result-title');
+            const desc = document.getElementById('result-desc');
+            const tips = document.getElementById('training-tips');
+            
+            resultContainer.classList.remove('hidden');
+            resultContainer.classList.remove('border-red-500', 'border-blue-500', 'border-purple-500');
+            tips.innerHTML = '';
+
+            // Logic
+            if (scoreA > scoreB + 1) {
+                // WARRIOR
+                resultContainer.classList.add('border-red-500');
+                title.innerText = "Type: The Warrior (Fast COMT)";
+                title.classList.add('text-red-400');
+                desc.innerText = "This athlete thrives on intensity and variation. They clear adrenaline quickly, meaning they can recover from intense sparring faster than most, but they burnout from boredom. They are dopamine seekers.";
+                
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-red-500 mt-1 mr-2"></i><span>Needs variety. Change workouts every 2-3 weeks.</span></li>`;
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-red-500 mt-1 mr-2"></i><span>Thrives on explosive, high-adrenaline work.</span></li>`;
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-red-500 mt-1 mr-2"></i><span>Can handle more frequency, but watch for loss of motivation.</span></li>`;
+
+            } else if (scoreB > scoreA + 1) {
+                // WORRIER
+                resultContainer.classList.add('border-blue-500');
+                title.innerText = "Type: The Strategist / Worrier (Slow COMT)";
+                title.classList.add('text-blue-400');
+                desc.innerText = "This athlete has high baseline focus but clears stress hormones slowly. They are prone to 'CNS burnout' if training is too glycolytic. They need structure, routine, and 'anti-glycolytic' methods.";
+                
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1 mr-2"></i><span><strong>Crucial:</strong> Avoid the 'Acid Bath' (Glycolytic Burnout).</span></li>`;
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1 mr-2"></i><span>Stick to the plan. Do not add random volume.</span></li>`;
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-blue-500 mt-1 mr-2"></i><span>Prioritize sleep and post-training nutrition to lower SHBG.</span></li>`;
+
+            } else {
+                // HYBRID
+                resultContainer.classList.add('border-purple-500');
+                title.innerText = "Type: The Hybrid";
+                title.classList.add('text-purple-400');
+                desc.innerText = "This athlete sits in the middle of the spectrum. They can handle moderate intensity and moderate variety. Monitor their recovery from week to week to see which way they lean.";
+                
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-purple-500 mt-1 mr-2"></i><span>Use a mix of explosive and structural work.</span></li>`;
+                tips.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-purple-500 mt-1 mr-2"></i><span>Monitor sleep quality as the primary indicator of overtraining.</span></li>`;
+            }
+
+            resultContainer.scrollIntoView({behavior: "smooth"});
+        }
+    </script>
+</body>
+</html>
